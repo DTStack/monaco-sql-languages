@@ -1,0 +1,24 @@
+website/vite.config.ts
+  s_283db1899ab803::t_168567b8de03a3 26-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0a1e5b964d69d04e9b0c41ed867f8234f7052e70",
+  "prompts": {},
+  "humans": {
+    "h_3070dc1062bb3b": {
+      "author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_283db1899ab803": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a6fb-b34c-7320-8cf7-11658cc43ba3",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": null
+    }
+  }
+}

@@ -16,6 +16,7 @@ import {
 	SQL_LANGUAGES
 } from '@/consts';
 import { formatFallback } from '@/languages';
+import { focusNewFile } from '@/services/fileManagerService';
 import { debounce } from '@/utils/tool';
 import ApiDocPage from '@/workbench/apiDocPage';
 import { ProblemsPaneView } from '@/workbench/problems';
@@ -417,7 +418,8 @@ export const mainExt: IExtension = {
 			}
 		});
 
-		molecule.editor.onModelMount((_, groupId) => {
+		molecule.editor.onModelMount((tabId, groupId) => {
+			focusNewFile(tabId, groupId);
 			const tab = molecule.editor.getCurrentTab();
 			if (tab?.id && tab.language) {
 				molecule.editor.setCurrent(tab?.id, groupId);

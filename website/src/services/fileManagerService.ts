@@ -1,7 +1,7 @@
 import { produce } from 'immer';
 import { useSyncExternalStore } from 'react';
 import * as monaco from 'monaco-editor';
-import type { IMoleculeContext, IEditorTab, IMenuItemProps } from '@dtinsight/molecule';
+import type { IMoleculeContext, IEditorTab, IMenuItemProps, UniqueId } from '@dtinsight/molecule';
 import type { IFile } from '@/workbench/sourceSpace/components/parser';
 import { randomId } from '@/utils/tool';
 import { FILE_PATH, PARSE_LANGUAGE } from '@/consts';
@@ -14,6 +14,7 @@ interface FileState {
 let state: FileState = { fileData: {}, explorerData: {} };
 const listeners = new Set<() => void>();
 let moleculeInstance: IMoleculeContext | null = null; // 单例存储 molecule
+let fileToFocus: UniqueId | undefined;
 
 export const getState = () => state;
 export const setState = (recipe: (draft: FileState) => void) => {
@@ -78,6 +79,22 @@ export const openFile = (file: IEditorTab<IFile>) => {
 	updateEditor(file);
 };
 
+// 新建文件先记录待聚焦的标签页，等 Monaco 模型挂载后再聚焦
+export const openNewFile = (file: IEditorTab<IFile>) => {
+	fileToFocus = file.id;
+	openFile(file);
+};
+
+// 只聚焦仍处于活动状态的新文件，避免焦点跳回已经切走的标签页
+export const focusNewFile = (tabId: UniqueId, groupId: UniqueId) => {
+	if (fileToFocus !== tabId) return;
+	fileToFocus = undefined;
+	const group = moleculeInstance?.editor.getCurrentGroup();
+	if (group?.id === groupId && group.activeTab === tabId) {
+		group.editorInstance?.focus();
+	}
+};
+
 export const updateExplorer = (file: IEditorTab<IFile>) => {
 	const curSQL = file.language;
 	if (!curSQL) return;
@@ -96,7 +113,7 @@ export const addFile = (item: IMenuItemProps) => {
 
 	setState((draft) => {
 		if (!draft.fileData[curSQL]) draft.fileData[curSQL] = [];
-		draft.fileData[curSQL].push(newFile as any);
+		draft.fileData[curSQL].push(newFile);
 	});
-	return getState();
+	return newFile;
 };

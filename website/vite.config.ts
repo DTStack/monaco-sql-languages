@@ -23,6 +23,20 @@ export default defineConfig({
 		}
 	},
 	base: '/monaco-sql-languages/',
+	optimizeDeps: {
+		// 提前预构建 SQL Worker 的依赖，避免首次打开文件时 Vite 重新预构建并刷新页面
+		include: [
+			'monaco-editor/esm/vs/editor/editor.worker.js',
+			'dt-sql-parser/dist/parser/flink',
+			'dt-sql-parser/dist/parser/generic',
+			'dt-sql-parser/dist/parser/hive',
+			'dt-sql-parser/dist/parser/impala',
+			'dt-sql-parser/dist/parser/mysql',
+			'dt-sql-parser/dist/parser/postgresql',
+			'dt-sql-parser/dist/parser/spark',
+			'dt-sql-parser/dist/parser/trino'
+		]
+	},
 	build: {
 		commonjsOptions: {
 			transformMixedEsModules: true

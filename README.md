@@ -65,17 +65,17 @@ npm install monaco-sql-languages
     > Tips: If integrated via MonacoEditorWebpackPlugin, it will help us to import contribution files automatically. Otherwise, you need to import the contribution files manually.
 
     ```typescript
-    import 'monaco-sql-languages/esm/languages/mysql/mysql.contribution';
-    import 'monaco-sql-languages/esm/languages/flink/flink.contribution';
-    import 'monaco-sql-languages/esm/languages/spark/spark.contribution';
-    import 'monaco-sql-languages/esm/languages/hive/hive.contribution';
-    import 'monaco-sql-languages/esm/languages/trino/trino.contribution';
-    import 'monaco-sql-languages/esm/languages/pgsql/pgsql.contribution';
-    import 'monaco-sql-languages/esm/languages/impala/impala.contribution';
-    import 'monaco-sql-languages/esm/languages/generic/generic.contribution';
+    import 'monaco-sql-languages/esm/languages/mysql/mysql.contribution.js';
+    import 'monaco-sql-languages/esm/languages/flink/flink.contribution.js';
+    import 'monaco-sql-languages/esm/languages/spark/spark.contribution.js';
+    import 'monaco-sql-languages/esm/languages/hive/hive.contribution.js';
+    import 'monaco-sql-languages/esm/languages/trino/trino.contribution.js';
+    import 'monaco-sql-languages/esm/languages/pgsql/pgsql.contribution.js';
+    import 'monaco-sql-languages/esm/languages/impala/impala.contribution.js';
+    import 'monaco-sql-languages/esm/languages/generic/generic.contribution.js';
 
     // Or you can import all language contributions at once.
-    // import 'monaco-sql-languages/esm/all.contributions';
+    // import 'monaco-sql-languages/esm/all.contributions.js';
     ```
 
 2. **Setup language features**
@@ -213,6 +213,27 @@ npm install monaco-sql-languages
     Editor shortcut defaults to **Ctrl/Cmd+Alt+F** (context menu **Format**). Unchanged results apply no edit.
 
 <br/>
+
+## SQL completion icons
+
+Import the optional stylesheet once to enable SQL icons in the suggestion list for the eight supported dialects. Without this import, Monaco keeps its default icons.
+
+In a custom `completionService`, set each item's `kind` according to the object it represents. For example, a single `FROM` list can contain both databases and tables.
+
+```ts
+import 'monaco-sql-languages/icons.css';
+import { EntityContextType, toCompletionItemKind } from 'monaco-sql-languages';
+
+const items = [
+    { label: 'analytics', kind: toCompletionItemKind(EntityContextType.DATABASE) },
+    { label: 'orders', kind: toCompletionItemKind(EntityContextType.TABLE) },
+    { label: 'ABS', kind: toCompletionItemKind(EntityContextType.FUNCTION) }
+];
+```
+
+`toCompletionItemKind` maps catalogs to `Folder`, databases and schemas to `File`, tables to `Class`, views to `Interface`, columns to `Field`, functions to `Function` (ƒ(x)) and procedures to `Constructor`. The corresponding `*_CREATE` types use the same mapping. Other entity types fall back to `Text`.
+
+The stylesheet applies to all providers in the SQL editor. It leaves keywords and snippets unchanged. The default service still only supplies keywords and snippets.
 
 ## Run Statement Button
 

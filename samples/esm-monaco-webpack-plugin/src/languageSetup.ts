@@ -1,8 +1,8 @@
 /** import contribution files */
-import 'monaco-sql-languages/esm/languages/mysql/mysql.contribution';
-import 'monaco-sql-languages/esm/languages/flink/flink.contribution';
-import 'monaco-sql-languages/esm/languages/spark/spark.contribution';
-import 'monaco-sql-languages/esm/languages/hive/hive.contribution';
-import 'monaco-sql-languages/esm/languages/trino/trino.contribution';
-import 'monaco-sql-languages/esm/languages/pgsql/pgsql.contribution';
-import 'monaco-sql-languages/esm/languages/impala/impala.contribution';
+import 'monaco-sql-languages/esm/languages/mysql/mysql.contribution.js';
+import 'monaco-sql-languages/esm/languages/flink/flink.contribution.js';
+import 'monaco-sql-languages/esm/languages/spark/spark.contribution.js';
+import 'monaco-sql-languages/esm/languages/hive/hive.contribution.js';
+import 'monaco-sql-languages/esm/languages/trino/trino.contribution.js';
+import 'monaco-sql-languages/esm/languages/pgsql/pgsql.contribution.js';
+import 'monaco-sql-languages/esm/languages/impala/impala.contribution.js';

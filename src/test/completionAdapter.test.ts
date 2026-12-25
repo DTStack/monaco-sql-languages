@@ -1,11 +1,38 @@
 import * as assert from 'assert';
+import { EntityContextType } from 'dt-sql-parser';
 import { editor, languages, Position } from '../fillers/monaco-editor-core';
 import { CompletionAdapter } from '../languageFeatures';
 import {
 	CompletionOptions,
 	LanguageServiceDefaultsImpl,
-	modeConfigurationDefault
+	modeConfigurationDefault,
+	toCompletionItemKind
 } from '../monaco.contribution';
+
+suite('toCompletionItemKind', () => {
+	const type = EntityContextType;
+	const kind = languages.CompletionItemKind;
+	const mappings = [
+		[type.CATALOG, type.CATALOG_CREATE, kind.Folder],
+		[type.DATABASE, type.DATABASE_CREATE, kind.File],
+		[type.TABLE, type.TABLE_CREATE, kind.Class],
+		[type.VIEW, type.VIEW_CREATE, kind.Interface],
+		[type.COLUMN, type.COLUMN_CREATE, kind.Field],
+		[type.FUNCTION, type.FUNCTION_CREATE, kind.Function],
+		[type.PROCEDURE, type.PROCEDURE_CREATE, kind.Constructor]
+	] as const;
+
+	for (const [reference, creation, expected] of mappings) {
+		test(`maps ${reference} and ${creation} to the same completion kind`, () => {
+			assert.strictEqual(toCompletionItemKind(reference), expected);
+			assert.strictEqual(toCompletionItemKind(creation), expected);
+		});
+	}
+
+	test('falls back to text for unmapped entities', () => {
+		assert.strictEqual(toCompletionItemKind(type.QUERY_RESULT), kind.Text);
+	});
+});
 
 const mockWorkerResult = {
 	suggestions: {

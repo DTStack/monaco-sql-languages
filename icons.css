@@ -1,0 +1,134 @@
+/* Keep the language scope at zero specificity so Monaco's focused row color wins. */
+:where(
+		[data-mode-id='flinksql'],
+		[data-mode-id='hivesql'],
+		[data-mode-id='mysql'],
+		[data-mode-id='pgsql'],
+		[data-mode-id='sparksql'],
+		[data-mode-id='trinosql'],
+		[data-mode-id='impalasql'],
+		[data-mode-id='genericsql']
+	)
+	> .monaco-editor
+	.suggest-widget
+	.suggest-icon.codicon-symbol-class {
+	color: var(--vscode-symbolIcon-fieldForeground);
+}
+
+:where(
+		[data-mode-id='flinksql'],
+		[data-mode-id='hivesql'],
+		[data-mode-id='mysql'],
+		[data-mode-id='pgsql'],
+		[data-mode-id='sparksql'],
+		[data-mode-id='trinosql'],
+		[data-mode-id='impalasql'],
+		[data-mode-id='genericsql']
+	)
+	> .monaco-editor
+	.suggest-widget
+	.suggest-icon.codicon-symbol-class::before {
+	content: var(--vscode-icon-table-content, '\ebb7');
+}
+
+:where(
+		[data-mode-id='flinksql'],
+		[data-mode-id='hivesql'],
+		[data-mode-id='mysql'],
+		[data-mode-id='pgsql'],
+		[data-mode-id='sparksql'],
+		[data-mode-id='trinosql'],
+		[data-mode-id='impalasql'],
+		[data-mode-id='genericsql']
+	)
+	> .monaco-editor
+	.suggest-widget
+	.suggest-icon.codicon-symbol-file {
+	color: var(--vscode-symbolIcon-enumeratorForeground);
+}
+
+:where(
+		[data-mode-id='flinksql'],
+		[data-mode-id='hivesql'],
+		[data-mode-id='mysql'],
+		[data-mode-id='pgsql'],
+		[data-mode-id='sparksql'],
+		[data-mode-id='trinosql'],
+		[data-mode-id='impalasql'],
+		[data-mode-id='genericsql']
+	)
+	> .monaco-editor
+	.suggest-widget
+	.suggest-icon.codicon-symbol-file::before {
+	content: var(--vscode-icon-database-content, '\eace');
+}
+
+:where(
+		[data-mode-id='flinksql'],
+		[data-mode-id='hivesql'],
+		[data-mode-id='mysql'],
+		[data-mode-id='pgsql'],
+		[data-mode-id='sparksql'],
+		[data-mode-id='trinosql'],
+		[data-mode-id='impalasql'],
+		[data-mode-id='genericsql']
+	)
+	> .monaco-editor
+	.suggest-widget
+	.suggest-icon.codicon-symbol-interface::before {
+	content: var(--vscode-icon-eye-content, '\ea70');
+}
+
+:where(
+		[data-mode-id='flinksql'],
+		[data-mode-id='hivesql'],
+		[data-mode-id='mysql'],
+		[data-mode-id='pgsql'],
+		[data-mode-id='sparksql'],
+		[data-mode-id='trinosql'],
+		[data-mode-id='impalasql'],
+		[data-mode-id='genericsql']
+	)
+	> .monaco-editor
+	.suggest-widget
+	.suggest-icon.codicon-symbol-field::before {
+	content: var(--vscode-icon-layout-sidebar-left-content, '\ebf3');
+}
+
+:where(
+		[data-mode-id='flinksql'],
+		[data-mode-id='hivesql'],
+		[data-mode-id='mysql'],
+		[data-mode-id='pgsql'],
+		[data-mode-id='sparksql'],
+		[data-mode-id='trinosql'],
+		[data-mode-id='impalasql'],
+		[data-mode-id='genericsql']
+	)
+	> .monaco-editor
+	.suggest-widget
+	.suggest-icon.codicon-symbol-constructor::before {
+	content: var(--vscode-icon-server-process-content, '\eba2');
+}
+
+:where(
+		[data-mode-id='flinksql'],
+		[data-mode-id='hivesql'],
+		[data-mode-id='mysql'],
+		[data-mode-id='pgsql'],
+		[data-mode-id='sparksql'],
+		[data-mode-id='trinosql'],
+		[data-mode-id='impalasql'],
+		[data-mode-id='genericsql']
+	)
+	> .monaco-editor
+	.suggest-widget
+	.suggest-icon.codicon-symbol-function::before {
+	content: '';
+	width: 1em;
+	height: 1em;
+	background-color: currentColor;
+	--sql-function-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.45' stroke-linecap='round' stroke-linejoin='round' d='M7.5 1.9 Q4.9 .9 4.4 4.2 L2.95 12 Q2.55 14.9 .5 14.3 M1.7 6.1 H6 M9.6 2.4 C6.6 5.3 6.6 10.7 9.6 13.6 M11.4 5.55 L15 10.45 M15 5.55 L11.4 10.45 M16.9 2.4 C19.9 5.3 19.9 10.7 16.9 13.6'/%3E%3C/svg%3E");
+	-webkit-mask: var(--sql-function-icon) center / contain no-repeat;
+	mask: var(--sql-function-icon) center / contain no-repeat;
+}

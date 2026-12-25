@@ -31,10 +31,12 @@
 			"types": "./esm/format.entry.d.ts",
 			"default": "./esm/format.entry.js"
 		},
+		"./icons.css": "./icons.css",
 		"./esm/*": "./esm/*"
 	},
 	"files": [
-		"esm"
+		"esm",
+		"icons.css"
 	],
 	"keywords": [
 		"monaco-editor",

@@ -28,58 +28,58 @@ This is the easiest way to integrate Monaco SQL Languages
             // Contains the language features provided by Monaco SQL Languages
             {
                 label: 'mysql',
-                entry: 'monaco-sql-languages/esm/languages/mysql/mysql.contribution',
+                entry: 'monaco-sql-languages/esm/languages/mysql/mysql.contribution.js',
                 worker: {
                     id: '/esm/languages/mysql/',
-                    entry: 'monaco-sql-languages/esm/languages/mysql/mysql.worker'
+                    entry: 'monaco-sql-languages/esm/languages/mysql/mysql.worker.js'
                 }
             },
             {
                 label: 'flinksql',
-                entry: 'monaco-sql-languages/esm/languages/flink/flink.contribution',
+                entry: 'monaco-sql-languages/esm/languages/flink/flink.contribution.js',
                 worker: {
                     id: '/esm/languages/flink/',
-                    entry: 'monaco-sql-languages/esm/languages/flink/flink.worker'
+                    entry: 'monaco-sql-languages/esm/languages/flink/flink.worker.js'
                 }
             },
             {
                 label: 'sparksql',
-                entry: 'monaco-sql-languages/esm/languages/spark/spark.contribution',
+                entry: 'monaco-sql-languages/esm/languages/spark/spark.contribution.js',
                 worker: {
                     id: '/esm/languages/spark/',
-                    entry: 'monaco-sql-languages/esm/languages/spark/spark.worker'
+                    entry: 'monaco-sql-languages/esm/languages/spark/spark.worker.js'
                 }
             },
             {
                 label: 'hivesql',
-                entry: 'monaco-sql-languages/esm/languages/hive/hive.contribution',
+                entry: 'monaco-sql-languages/esm/languages/hive/hive.contribution.js',
                 worker: {
                     id: '/esm/languages/hive/',
-                    entry: 'monaco-sql-languages/esm/languages/hive/hive.worker'
+                    entry: 'monaco-sql-languages/esm/languages/hive/hive.worker.js'
                 }
             },
             {
                 label: 'trinosql',
-                entry: 'monaco-sql-languages/esm/languages/trino/trino.contribution',
+                entry: 'monaco-sql-languages/esm/languages/trino/trino.contribution.js',
                 worker: {
                     id: '/esm/languages/trino/',
-                    entry: 'monaco-sql-languages/esm/languages/trino/trino.worker'
+                    entry: 'monaco-sql-languages/esm/languages/trino/trino.worker.js'
                 }
             },
             {
                 label: 'pgsql',
-                entry: 'monaco-sql-languages/esm/languages/pgsql/pgsql.contribution',
+                entry: 'monaco-sql-languages/esm/languages/pgsql/pgsql.contribution.js',
                 worker: {
                     id: '/esm/languages/pgsql/',
-                    entry: 'monaco-sql-languages/esm/languages/pgsql/pgsql.worker'
+                    entry: 'monaco-sql-languages/esm/languages/pgsql/pgsql.worker.js'
                 }
             },
             {
                 label: 'impalasql',
-                entry: 'monaco-sql-languages/esm/languages/impala/impala.contribution',
+                entry: 'monaco-sql-languages/esm/languages/impala/impala.contribution.js',
                 worker: {
                     id: '/esm/languages/impala/',
-                    entry: 'monaco-sql-languages/esm/languages/impala/impala.worker'
+                    entry: 'monaco-sql-languages/esm/languages/impala/impala.worker.js'
                 }
             }
         ]
@@ -87,9 +87,7 @@ This is the easiest way to integrate Monaco SQL Languages
 
     module.exports = {
         // ...
-        plugins: [
-                     monacoEditorPlugin // Apply  monacoEditorPlugin
-        ]
+        plugins: [monacoWebpackPlugin]
     };
     ```
 

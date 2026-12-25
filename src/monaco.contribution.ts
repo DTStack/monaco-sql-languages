@@ -1,9 +1,39 @@
-import { EntityContext, Suggestions } from 'dt-sql-parser';
+import { EntityContext, EntityContextType, Suggestions } from 'dt-sql-parser';
 
 import type { FormatFallback } from './formatTypes';
 import { editor, Emitter, IEvent, IRange, languages, Position } from './fillers/monaco-editor-core';
 
 export type { FormatFallback } from './formatTypes';
+
+/** 按补全项实际代表的实体选择图标，创建和引用同一类对象时使用相同的类型 */
+export function toCompletionItemKind(type: EntityContextType): languages.CompletionItemKind {
+	const kind = languages.CompletionItemKind;
+	switch (type) {
+		case EntityContextType.CATALOG:
+		case EntityContextType.CATALOG_CREATE:
+			return kind.Folder;
+		case EntityContextType.DATABASE:
+		case EntityContextType.DATABASE_CREATE:
+			return kind.File;
+		case EntityContextType.TABLE:
+		case EntityContextType.TABLE_CREATE:
+			return kind.Class;
+		case EntityContextType.VIEW:
+		case EntityContextType.VIEW_CREATE:
+			return kind.Interface;
+		case EntityContextType.COLUMN:
+		case EntityContextType.COLUMN_CREATE:
+			return kind.Field;
+		case EntityContextType.FUNCTION:
+		case EntityContextType.FUNCTION_CREATE:
+			return kind.Function;
+		case EntityContextType.PROCEDURE:
+		case EntityContextType.PROCEDURE_CREATE:
+			return kind.Constructor;
+		default:
+			return kind.Text;
+	}
+}
 
 /**
  * A completion item.

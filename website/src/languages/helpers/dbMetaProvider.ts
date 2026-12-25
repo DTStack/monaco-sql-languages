@@ -1,4 +1,5 @@
 import { languages } from 'monaco-editor/esm/vs/editor/editor.api';
+import { EntityContextType, toCompletionItemKind } from 'monaco-sql-languages/esm/main';
 import type { ICompletionItem } from 'monaco-sql-languages/esm/monaco.contribution';
 
 const catalogList = ['mock_catalog_1', 'mock_catalog_2', 'mock_catalog_3'];
@@ -6,6 +7,7 @@ const schemaList = ['mock_schema_1', 'mock_schema_2', 'mock_schema_3'];
 const databaseList = ['mock_database_1', 'mock_database_2', 'mock_database_3'];
 const tableList = ['mock_table1', 'mock_table2', 'mock_table3'];
 const viewList = ['mock_view1', 'mock_view2', 'mock_view3'];
+const functionList = ['ABS', 'ACOS'];
 
 const tmpDatabaseList = ['current_catalog_db1', 'current_catalog_db2', 'current_catalog_db3'];
 const tmpSchemaList = [
@@ -37,7 +39,7 @@ export function getCatalogs(languageId: string) {
 		return {
 			label,
 			filterText: removeBackticks(label),
-			kind: languages.CompletionItemKind.Field,
+			kind: toCompletionItemKind(EntityContextType.CATALOG),
 			detail: 'Remote: catalog',
 			sortText: '1' + label
 		};
@@ -56,7 +58,7 @@ export function getDataBases(languageId: string, catalog?: string) {
 		return {
 			label,
 			filterText: removeBackticks(label),
-			kind: languages.CompletionItemKind.Field,
+			kind: toCompletionItemKind(EntityContextType.DATABASE),
 			detail: 'Remote: database',
 			sortText: '1' + label
 		};
@@ -76,7 +78,7 @@ export function getSchemas(languageId: string, catalog?: string) {
 		return {
 			label,
 			filterText: removeBackticks(label),
-			kind: languages.CompletionItemKind.Field,
+			kind: toCompletionItemKind(EntityContextType.DATABASE),
 			detail: 'Remote: schema',
 			sortText: '1' + label
 		};
@@ -96,7 +98,7 @@ export function getTables(languageId: string, catalog?: string, database?: strin
 		return {
 			label,
 			filterText: removeBackticks(label),
-			kind: languages.CompletionItemKind.Field,
+			kind: toCompletionItemKind(EntityContextType.TABLE),
 			detail: 'Remote: table',
 			sortText: '1' + label
 		};
@@ -116,13 +118,29 @@ export function getViews(languageId: string, catalog?: string, database?: string
 		return {
 			label,
 			filterText: removeBackticks(label),
-			kind: languages.CompletionItemKind.Field,
+			kind: toCompletionItemKind(EntityContextType.VIEW),
 			detail: 'Remote: view',
 			sortText: '1' + label
 		};
 	});
 
 	return Promise.resolve(viewCompletions);
+}
+
+/** 所有方言共用的示例标量函数 */
+export function getFunctions(hasOpeningParen: boolean) {
+	const functionCompletions = functionList.map((label) => ({
+		label,
+		kind: toCompletionItemKind(EntityContextType.FUNCTION),
+		detail: 'function',
+		sortText: '4' + label,
+		insertText: hasOpeningParen ? label : label + '($0)',
+		insertTextRules: hasOpeningParen
+			? undefined
+			: languages.CompletionItemInsertTextRule.InsertAsSnippet
+	}));
+
+	return Promise.resolve(functionCompletions);
 }
 
 /**
@@ -147,7 +165,7 @@ export function getColumns(languageId: string, tableName: string): Promise<IComp
 			label,
 			filterText: removeBackticks(label),
 			insertText: col.name,
-			kind: languages.CompletionItemKind.EnumMember,
+			kind: toCompletionItemKind(EntityContextType.COLUMN),
 			detail: `Remote: \`${tableName}\`'s column`,
 			sortText: '0' + tableName + col.name
 		};

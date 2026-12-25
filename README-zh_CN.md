@@ -66,17 +66,17 @@ npm install monaco-sql-languages
     > Tips: 如果通过 MonacoEditorWebpackPlugin 来集成，插件会帮助我们自动引入相应的 contribution 文件。如果使用其他方式集成，则需要手动引入相应的 contribution 文件。
 
     ```typescript
-    import 'monaco-sql-languages/esm/languages/mysql/mysql.contribution';
-    import 'monaco-sql-languages/esm/languages/flink/flink.contribution';
-    import 'monaco-sql-languages/esm/languages/spark/spark.contribution';
-    import 'monaco-sql-languages/esm/languages/hive/hive.contribution';
-    import 'monaco-sql-languages/esm/languages/trino/trino.contribution';
-    import 'monaco-sql-languages/esm/languages/pgsql/pgsql.contribution';
-    import 'monaco-sql-languages/esm/languages/impala/impala.contribution';
-    import 'monaco-sql-languages/esm/languages/generic/generic.contribution';
+    import 'monaco-sql-languages/esm/languages/mysql/mysql.contribution.js';
+    import 'monaco-sql-languages/esm/languages/flink/flink.contribution.js';
+    import 'monaco-sql-languages/esm/languages/spark/spark.contribution.js';
+    import 'monaco-sql-languages/esm/languages/hive/hive.contribution.js';
+    import 'monaco-sql-languages/esm/languages/trino/trino.contribution.js';
+    import 'monaco-sql-languages/esm/languages/pgsql/pgsql.contribution.js';
+    import 'monaco-sql-languages/esm/languages/impala/impala.contribution.js';
+    import 'monaco-sql-languages/esm/languages/generic/generic.contribution.js';
 
     // 或者你可以通过下面的方式一次性导入所有的语言功能
-    // import 'monaco-sql-languages/esm/all.contributions';
+    // import 'monaco-sql-languages/esm/all.contributions.js';
     ```
 
 2. **设置语言功能**
@@ -213,6 +213,27 @@ npm install monaco-sql-languages
     默认快捷键：**Ctrl/Cmd+Alt+F**（右键 **Format**）。结果与原文相同则不写 edits。
 
 <br/>
+
+## SQL 补全图标
+
+按需引入一次样式，即可在本库支持的八种 SQL 方言的补全列表中启用 SQL 图标。未引入时保留 Monaco 默认图标。
+
+自定义 `completionService` 时，按每个候选项实际代表的对象设置 `kind`。例如，`FROM` 后的同一个列表可以同时包含数据库和表。
+
+```ts
+import 'monaco-sql-languages/icons.css';
+import { EntityContextType, toCompletionItemKind } from 'monaco-sql-languages';
+
+const items = [
+    { label: 'analytics', kind: toCompletionItemKind(EntityContextType.DATABASE) },
+    { label: 'orders', kind: toCompletionItemKind(EntityContextType.TABLE) },
+    { label: 'ABS', kind: toCompletionItemKind(EntityContextType.FUNCTION) }
+];
+```
+
+`toCompletionItemKind` 将目录映射为 `Folder`、数据库和 Schema 映射为 `File`、表映射为 `Class`、视图映射为 `Interface`、字段映射为 `Field`、函数映射为 `Function`（ƒ(x)）、存储过程映射为 `Constructor`。对应的 `*_CREATE` 类型沿用相同映射，其他实体类型回退到 `Text`。
+
+样式对 SQL 编辑器中的所有补全提供方生效。关键字和代码片段保留原图标。默认补全服务仍只提供关键字和代码片段。
 
 ## 运行语句按钮
 

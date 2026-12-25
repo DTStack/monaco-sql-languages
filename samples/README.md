@@ -2,6 +2,8 @@
 
 English | [简体中文](./README.zh-CN.md)
 
+For Next.js App Router and `@monaco-editor/react`, see the [MySQL example](./esm-nextjs/README.md).
+
 ## Dev: cheat sheet
 ### Pick a sample
 e.g. esm-plain-webpack
@@ -25,7 +27,7 @@ npm run build
 ```
 
 ### Preview the build artifact
-Preview is powered by [cup](https://github.com/wewoor/cup).
+The Next.js sample uses `next start`. The other samples use [cup](https://github.com/wewoor/cup).
 ```bash
 npm run build
 ```

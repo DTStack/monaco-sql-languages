@@ -1,0 +1,36 @@
+body {
+	margin: 0;
+	background: #f6f8fb;
+	color: #17253c;
+	font:
+		16px/1.5 system-ui,
+		sans-serif;
+}
+
+main {
+	max-width: 960px;
+	margin: 8vh auto;
+	padding: 0 24px;
+}
+
+h1 {
+	margin: 0;
+	font-size: 28px;
+}
+
+p {
+	margin: 8px 0 24px;
+	color: #465670;
+}
+
+kbd {
+	padding: 2px 6px;
+	border: 1px solid #cad3df;
+	border-radius: 4px;
+	background: white;
+}
+
+main > section {
+	border: 1px solid #d8e0ea;
+	background: white;
+}

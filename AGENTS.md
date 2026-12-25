@@ -25,7 +25,7 @@ Dialects: `flinksql`, `sparksql`, `hivesql`, `trinosql`, `mysql`, `pgsql`, `impa
 | `src/` | The library. Everything published comes from here. |
 | `website/` | The playground — see "Playground (website/)". Own `package.json` and lockfile. |
 | `test/` | Mocha harness: monaco under jsdom + requirejs. |
-| `documents/`, `samples/` | Integration guides; four runnable consumer integrations (`esm-vite`, `esm-plain-webpack`, `esm-monaco-webpack-plugin`, `esm-vite-monaco-editor-react`). |
+| `documents/`, `samples/` | Integration guides and runnable Vite, Webpack and Next.js samples. `esm-nextjs` requires Node 18.18+ on the Node 18 line. |
 | `esm/`, `esm-dev/`, `out/`, `docs/` | Build output, git-ignored. `docs/` is the published site. |
 
 ## Commands

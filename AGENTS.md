@@ -65,7 +65,7 @@ source change — then add every specific row that matches. (`check-types` uses 
 | Any `src/**/*.ts` — **always** | `pnpm build` **and** `pnpm check-types` | Different tsconfigs; both must pass. |
 | `src/languages/<d>/<d>.ts` | also `pnpm test` | Tokenization assertions live in `<d>.test.ts`. |
 | `src/languageFeatures.ts`, `src/format*.ts`, `src/runStatementButton/**` | also `pnpm test` | Covered by `src/test/languageFeatures.test.ts`, `format*.test.ts`, `statementSplitUtils.test.ts`. |
-| `website/**` | `cd website && pnpm build` (strict `tsc`), `pnpm lint`, then exercise by hand | No tests; lint isn't in CI; root `pnpm build` never sees `website/`. |
+| `website/**` | `cd website && pnpm test && pnpm build && pnpm lint`, then exercise by hand | Root checks do not cover the playground. |
 | `package.json` / `pnpm-lock.yaml` | `pnpm install`, then `pnpm test` | A stale lockfile breaks CI. |
 | `README*.md` / `documents/**` | nothing | Docs only. |
 
@@ -145,7 +145,7 @@ Vite + React + `@dtinsight/molecule`; its build output goes to `../docs`, publis
   (`MonacoEnvironment.getWorker`), `src/languages/index.ts` (feature setup), `src/consts/index.ts`.
 - `src/languages/helpers/completionService.ts` (~780 lines of CTE / derived-table / alias resolution)
   is the **reference implementation consumers copy** — treat its behaviour as user-facing API.
-- **No tests exist here.** Changes can only be verified by hand; say so instead of implying coverage.
+- `cd website && pnpm test` runs completion tests against all eight parsers. Verify editor UI by hand.
 
 ## Format entry
 

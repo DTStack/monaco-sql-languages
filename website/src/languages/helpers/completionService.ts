@@ -5,7 +5,7 @@ import {
 	EntityContext,
 	TableDeclareType
 } from 'dt-sql-parser/dist/parser/common/entityCollector';
-import { languages } from 'monaco-editor/esm/vs/editor/editor.api';
+import { type editor, languages, type Position } from 'monaco-editor/esm/vs/editor/editor.api';
 import { EntityContextType, StmtContextType } from 'monaco-sql-languages/esm/main';
 import type {
 	CompletionService,
@@ -37,6 +37,52 @@ const namedSchemaSQLType = (languageId: string) => {
 
 const isWordRangesEndWithWhiteSpace = (wordRanges: WordRange[]) => {
 	return wordRanges.length > 1 && wordRanges.at(-1)?.text === ' ';
+};
+
+// 解析器可能省略末尾空白，直接检查表名或视图名与光标之间的原文
+const isAfterSelectSource = (
+	model: editor.IReadOnlyModel,
+	position: Position,
+	syntax: Suggestions['syntax'],
+	entities: EntityContext[] | null
+) => {
+	const sources = syntax.filter(
+		({ syntaxContextType }) =>
+			syntaxContextType === EntityContextType.TABLE ||
+			syntaxContextType === EntityContextType.VIEW
+	);
+	const last = sources[0]?.wordRanges.at(-1);
+	// 保留正在输入的名称和点号后的补全，避免反向范围被 Monaco 自动调换
+	if (
+		!last ||
+		last.text.endsWith('.') ||
+		last.line > position.lineNumber ||
+		(last.line === position.lineNumber && last.endColumn >= position.column)
+	) {
+		return false;
+	}
+
+	// SparkSQL 的 LATERAL 后可能同时存在空的表名候选，此时仍允许输入新对象
+	if (sources.some(({ wordRanges }) => wordRanges.at(-1)?.endIndex !== last.endIndex)) {
+		return false;
+	}
+
+	// 用全文结束位置匹配跨行来源表，排除 INSERT INTO TABLE 等语句中的关键字
+	const isSelectSource = entities?.some(
+		(entity) =>
+			entity.entityContextType === EntityContextType.TABLE &&
+			entity.belongStmt?.stmtContextType === StmtContextType.SELECT_STMT &&
+			entity.position.endIndex === last.endIndex
+	);
+	if (!isSelectSource) return false;
+
+	const gap = model.getValueInRange({
+		startLineNumber: last.line,
+		startColumn: last.endColumn,
+		endLineNumber: position.lineNumber,
+		endColumn: position.column
+	});
+	return /^\s+$/.test(gap);
 };
 
 // Completion tracker class, used to track already added completion types
@@ -855,7 +901,7 @@ const getSyntaxCompletionItems = async (
 
 export const completionService: CompletionService = async function (
 	model,
-	_position,
+	position,
 	_completionContext,
 	suggestions,
 	entities,
@@ -875,7 +921,10 @@ export const completionService: CompletionService = async function (
 		sortText: '2' + kw
 	}));
 
-	const syntaxCompletionItems = await getSyntaxCompletionItems(languageId, syntax, entities);
+	// PostgreSQL 还可能从列上下文带出表名，统一跳过对象补全，保留关键字和代码片段
+	const syntaxCompletionItems = isAfterSelectSource(model, position, syntax, entities)
+		? []
+		: await getSyntaxCompletionItems(languageId, syntax, entities);
 
 	const snippetCompletionItems: ICompletionItem[] =
 		snippets?.map((item) => ({

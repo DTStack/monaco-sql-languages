@@ -22,7 +22,7 @@ Dialects: `flinksql`, `sparksql`, `hivesql`, `trinosql`, `mysql`, `pgsql`, `impa
 
 | Path | What it is |
 | --- | --- |
-| `src/` | The library. Everything published comes from here. |
+| `src/`, `icons.css` | Library sources and optional SQL completion icons. |
 | `website/` | The playground — see "Playground (website/)". Own `package.json` and lockfile. |
 | `test/` | Mocha harness: monaco under jsdom + requirejs. |
 | `documents/`, `samples/` | Integration guides; four runnable consumer integrations (`esm-vite`, `esm-plain-webpack`, `esm-monaco-webpack-plugin`, `esm-vite-monaco-editor-react`). |

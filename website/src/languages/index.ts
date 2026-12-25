@@ -1,4 +1,5 @@
 import 'monaco-sql-languages/esm/all.contributions.js';
+import 'monaco-sql-languages/icons.css';
 import './languageWorker';
 import './theme';
 import 'monaco-sql-languages/esm/format.entry';

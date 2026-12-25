@@ -5,8 +5,18 @@ import {
 	EntityContext,
 	TableDeclareType
 } from 'dt-sql-parser/dist/parser/common/entityCollector';
-import { languages } from 'monaco-editor/esm/vs/editor/editor.api';
-import { EntityContextType, StmtContextType } from 'monaco-sql-languages/esm/main';
+import {
+	type editor,
+	languages,
+	type Position,
+	Range
+} from 'monaco-editor/esm/vs/editor/editor.api';
+import {
+	EntityContextType,
+	LanguageIdEnum,
+	StmtContextType,
+	toCompletionItemKind
+} from 'monaco-sql-languages/esm/main';
 import type {
 	CompletionService,
 	ICompletionItem
@@ -16,6 +26,7 @@ import {
 	getCatalogs,
 	getColumns,
 	getDataBases,
+	getFunctions,
 	getSchemas,
 	getTables,
 	getViews
@@ -473,7 +484,7 @@ const getColumnCompletions = async (
 							{
 								label: tableName,
 								filterText: removeBackticks(tableName),
-								kind: languages.CompletionItemKind.Field,
+								kind: toCompletionItemKind(EntityContextType.TABLE),
 								detail:
 									tb.declareType === TableDeclareType.LITERAL
 										? 'table'
@@ -579,7 +590,7 @@ const getSpecificTableColumns = (
 						label,
 						filterText: removeBackticks(label),
 						insertText: columnName,
-						kind: languages.CompletionItemKind.EnumMember,
+						kind: toCompletionItemKind(EntityContextType.COLUMN),
 						detail: `\`${tableName}\`'s column`,
 						sortText: '0' + tableName + columnName,
 						_columnText: columnName,
@@ -640,7 +651,7 @@ const getSpecificDerivedTableColumns = (
 					label: columnName,
 					filterText: removeBackticks(columnName),
 					insertText: columnName,
-					kind: languages.CompletionItemKind.EnumMember,
+					kind: toCompletionItemKind(EntityContextType.COLUMN),
 					detail: `\`${tableName}\`'s column`,
 					sortText: '0' + tableName + columnName,
 					_columnText: columnName,
@@ -692,7 +703,7 @@ const getSpecificCTASTableColumns = (
 							label,
 							filterText: removeBackticks(label),
 							insertText: columnName,
-							kind: languages.CompletionItemKind.EnumMember,
+							kind: toCompletionItemKind(EntityContextType.COLUMN),
 							detail: `\`${tableName}\`'s column`,
 							sortText: '0' + tableName + columnName,
 							_columnText: columnName,
@@ -724,7 +735,7 @@ const getCteTableCompletions = (entities: EntityContext[] | null): ICompletionIt
 		items.push({
 			label: tableName,
 			filterText: removeBackticks(tableName),
-			kind: languages.CompletionItemKind.Field,
+			kind: toCompletionItemKind(EntityContextType.TABLE),
 			detail: 'derived table',
 			sortText: '1' + tableName
 		});
@@ -828,7 +839,7 @@ const getSyntaxCompletionItems = async (
 							{
 								label: tableName,
 								filterText: removeBackticks(tableName),
-								kind: languages.CompletionItemKind.Field,
+								kind: toCompletionItemKind(EntityContextType.TABLE),
 								detail: 'table',
 								sortText: '1' + tableName
 							}
@@ -853,9 +864,50 @@ const getSyntaxCompletionItems = async (
 	return syntaxCompletionItems;
 };
 
+/** 从函数名末尾跳过空白和 SQL 注释，判断下一个有效字符是否为左括号 */
+function hasFunctionOpeningParen(model: editor.IReadOnlyModel, range: Range): boolean {
+	const isMySQL = model.getLanguageId() === LanguageIdEnum.MYSQL;
+	let inBlockComment = false;
+	for (let line = range.endLineNumber; line <= model.getLineCount(); line++) {
+		const text = model.getLineContent(line);
+		let offset = line === range.endLineNumber ? range.endColumn - 1 : 0;
+		while (offset < text.length) {
+			// 块注释可能跨行，注释中的括号和行注释标记都不参与判断
+			if (inBlockComment) {
+				const end = text.indexOf('*/', offset);
+				if (end === -1) break;
+				inBlockComment = false;
+				offset = end + 2;
+			} else if (text.startsWith('/*', offset)) {
+				inBlockComment = true;
+				offset += 2;
+			} else if (text.startsWith('--', offset) || (isMySQL && text[offset] === '#')) {
+				break;
+			} else if (/\s/.test(text[offset])) {
+				offset++;
+			} else {
+				return text[offset] === '(';
+			}
+		}
+	}
+	return false;
+}
+
+/** 只替换正在输入的函数名，保留已有调用的括号和参数 */
+async function getFunctionCompletions(model: editor.IReadOnlyModel, position: Position) {
+	const { lineNumber, column } = position;
+	const word = model.getWordAtPosition(position);
+	// 光标在单词中间时覆盖后缀，在词首插入时保留右侧的单词
+	const endColumn = word && word.startColumn < column ? word.endColumn : column;
+	const range = new Range(lineNumber, word?.startColumn ?? column, lineNumber, endColumn);
+
+	const items = await getFunctions(hasFunctionOpeningParen(model, range));
+	return items.map((item) => ({ ...item, range }));
+}
+
 export const completionService: CompletionService = async function (
 	model,
-	_position,
+	position,
 	_completionContext,
 	suggestions,
 	entities,
@@ -868,12 +920,25 @@ export const completionService: CompletionService = async function (
 
 	const { keywords, syntax } = suggestions;
 
-	const keywordsCompletionItems: ICompletionItem[] = keywords.map((kw) => ({
-		label: kw,
-		kind: languages.CompletionItemKind.Keyword,
-		detail: 'keyword',
-		sortText: '2' + kw
-	}));
+	// 仅在允许字段和函数的表达式位置提示标量函数，排除 CALL、LATERAL VIEW 等场景
+	const suggestFunctions =
+		syntax.some(({ syntaxContextType }) => syntaxContextType === EntityContextType.COLUMN) &&
+		syntax.some(
+			({ syntaxContextType, wordRanges }) =>
+				syntaxContextType === EntityContextType.FUNCTION &&
+				wordRanges.length <= 1 &&
+				!wordRanges[0]?.text.includes('.')
+		);
+	const functionItems = suggestFunctions ? await getFunctionCompletions(model, position) : [];
+	const functionNames = new Set(functionItems.map(({ label }) => label.toUpperCase()));
+	const keywordsCompletionItems: ICompletionItem[] = keywords
+		.filter((kw) => !functionNames.has(kw.toUpperCase()))
+		.map((kw) => ({
+			label: kw,
+			kind: languages.CompletionItemKind.Keyword,
+			detail: 'keyword',
+			sortText: '2' + kw
+		}));
 
 	const syntaxCompletionItems = await getSyntaxCompletionItems(languageId, syntax, entities);
 
@@ -889,5 +954,10 @@ export const completionService: CompletionService = async function (
 			documentation: item.insertText
 		})) || [];
 
-	return [...syntaxCompletionItems, ...keywordsCompletionItems, ...snippetCompletionItems];
+	return [
+		...syntaxCompletionItems,
+		...keywordsCompletionItems,
+		...functionItems,
+		...snippetCompletionItems
+	];
 };

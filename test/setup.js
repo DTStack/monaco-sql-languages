@@ -31,9 +31,21 @@ define('vs/nls', [], {
 
 define('dt-sql-parser', [], {
 	EntityContextType: {
+		CATALOG: 'catalog',
+		CATALOG_CREATE: 'catalogCreate',
+		DATABASE: 'database',
+		DATABASE_CREATE: 'databaseCreate',
 		TABLE: 'table',
 		TABLE_CREATE: 'tableCreate',
-		FUNCTION: 'function'
+		VIEW: 'view',
+		VIEW_CREATE: 'viewCreate',
+		COLUMN: 'column',
+		COLUMN_CREATE: 'columnCreate',
+		FUNCTION: 'function',
+		FUNCTION_CREATE: 'functionCreate',
+		PROCEDURE: 'procedure',
+		PROCEDURE_CREATE: 'procedureCreate',
+		QUERY_RESULT: 'queryResult'
 	}
 });
 

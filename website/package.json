@@ -5,6 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
+		"test": "esbuild test/completionService.test.js --bundle --platform=node --alias:monaco-editor/esm/vs/editor/editor.api=./test/monaco.js --alias:monaco-sql-languages/esm/main=dt-sql-parser --outfile=node_modules/.cache/completion.test.cjs && node --test node_modules/.cache/completion.test.cjs",
 		"build": "tsc && vite build",
 		"lint": "eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
 		"preview": "vite preview"

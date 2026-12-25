@@ -176,8 +176,8 @@ truth for format.
 Tests compile to AMD (`out/amd/`) and run in Node under jsdom + requirejs via `test/all.js`, which
 shims the browser globals monaco needs.
 
-**You cannot run a subset.** `test/all.js` never reads `process.argv` — no `--grep`, no single-file
-run — and `.mocharc.json` is vestigial (the runner builds its own Mocha with `ui: 'bdd'`). It globs
+**You cannot run a subset.** Keep `.mocharc.json` so the outer Mocha provides the TDD `suite` global.
+The inner runner in `test/all.js` ignores `process.argv` (including `--grep`) and globs
 exactly these paths, so a test file elsewhere silently never runs:
 
 - `src/languages/*/*.test.ts`, `src/runStatementButton/*.test.ts`, `src/test/*.test.ts`

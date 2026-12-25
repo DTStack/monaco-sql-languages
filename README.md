@@ -49,7 +49,29 @@ This project is based on the SQL language project of Monaco Editor, which was fo
 npm install monaco-sql-languages
 ```
 
-> Tips: Monaco SQL Languages is only guaranteed to work stably on `monaco-editor@0.37.1` for now.
+For **Monaco 0.56+**, use `worker-alias` to resolve the installed editor worker without changing your SQL worker imports. Earlier versions can keep their existing configuration.
+
+**TypeScript** — For bundled apps using Monaco 0.56+, use TypeScript 5 or later with `module: "esnext"` and `moduleResolution: "bundler"`. Legacy `"node"` resolution ignores package exports and can silently lose Monaco types when `skipLibCheck` is enabled.
+
+**Vite** — Merge these entries into your config. Excluding both `?worker` imports from dependency pre-bundling lets Vite serve the worker constructor in development.
+
+```js
+import workerAlias from 'monaco-sql-languages/worker-alias';
+
+export default {
+    resolve: { alias: { ...workerAlias } },
+    optimizeDeps: {
+        exclude: [
+            'monaco-editor/esm/vs/editor/editor.worker?worker',
+            'monaco-editor/esm/vs/editor/editor.worker.js?worker'
+        ]
+    }
+};
+```
+
+**Webpack** — Merge `require('monaco-sql-languages/worker-alias')` into `resolve.alias`. The `optimizeDeps` option is specific to Vite.
+
+**Trusted Types** — If your CSP enforces Trusted Types and you use `getWorkerUrl`, have `MonacoEnvironment.createTrustedTypesPolicy` reuse the `defaultWorkerFactory` policy. Without that hook, allow the `monaco-sql-languages` policy in your CSP. With `getWorker`, your application creates the Worker directly.
 
 <br/>
 
@@ -106,7 +128,7 @@ npm install monaco-sql-languages
     - items that define their own `command` are left untouched, and plain entity items (tables, columns, ...) do not re-trigger, since accepting them does not change the completion context.
 
     ```typescript
-    import { languages } from 'monaco-editor/esm/vs/editor/editor.api';
+    import { languages } from 'monaco-editor';
     import {
         setupLanguageFeatures,
         LanguageIdEnum,

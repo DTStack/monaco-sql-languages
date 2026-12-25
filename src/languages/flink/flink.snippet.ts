@@ -1,4 +1,4 @@
-import type { CompletionSnippetOption } from 'src/monaco.contribution';
+import type { CompletionSnippetOption } from '../../monaco.contribution';
 
 export const flinkSnippets: CompletionSnippetOption[] = [
 	{

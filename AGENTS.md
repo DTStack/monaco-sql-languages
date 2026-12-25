@@ -22,7 +22,7 @@ Dialects: `flinksql`, `sparksql`, `hivesql`, `trinosql`, `mysql`, `pgsql`, `impa
 
 | Path | What it is |
 | --- | --- |
-| `src/` | The library. Everything published comes from here. |
+| `src/` | Library sources. The Node build helper `worker-alias.cjs` ships from the repo root. |
 | `website/` | The playground — see "Playground (website/)". Own `package.json` and lockfile. |
 | `test/` | Mocha harness: monaco under jsdom + requirejs. |
 | `documents/`, `samples/` | Integration guides; four runnable consumer integrations (`esm-vite`, `esm-plain-webpack`, `esm-monaco-webpack-plugin`, `esm-vite-monaco-editor-react`). |
@@ -108,15 +108,14 @@ Each dialect is `src/languages/<d>/`. **`mysql` is the reference — copy its fi
 `_.contribution.ts` registers languages and loads Monarch **lazily** (`loader: () => import('./mysql')`)
 so contributions stay cheap. `monaco.contribution.ts` holds the public types,
 `LanguageServiceDefaultsImpl` and `defaultCompletionService`. `baseSQLWorker.ts` is the worker-side API
-shared by all dialects. `src/fillers/monaco-editor-core*.ts` is the single place monaco is referenced
-(ESM re-exports `editor.api`; AMD returns a lazy proxy over the global).
+shared by all dialects. The ESM fillers load `editor.api.js` before language registration.
+`pnpm build` uses the package root for types. See the README for Monaco 0.56+ aliases.
 
 ### dt-sql-parser coupling
 
 Beyond its public API, the library imports internal build paths that can move in any release:
-`dt-sql-parser/dist/parser/<dialect>` in every `<d>Worker.ts` (and in `statementRanges.ts` on the main
-thread), plus `/common/basicSQL`, `/types`, `/entityCollector`, `/textAndWord` in `baseSQLWorker.ts`
-and `languageFeatures.ts`. When upgrading, re-check those paths, not just the version.
+`dt-sql-parser/dist/parser/<dialect>` in each `<d>Worker.ts` and common parser types in
+`statementRanges.ts`, `baseSQLWorker.ts` and `languageFeatures.ts`. Re-check those paths on upgrades.
 
 ### Adding a new dialect
 
@@ -125,10 +124,9 @@ and `languageFeatures.ts`. When upgrading, re-check those paths, not just the ve
    snippets from `src/snippets.ts` and add a case in `getDefaultSnippets`.
 3. Add the parser to `parserMap` (`statementRanges.ts`) and to `languageIdToSqlLanguage`
    (`src/format.ts`).
-4. **Wire the worker label.** `WorkerManager` uses
-   `editor.createWebWorker({ moduleId: languageId, label: languageId })`, so consumers must map that
-   `label` inside `MonacoEnvironment.getWorker` (see `documents/integrate-esm.md`). Miss it and the
-   language highlights but has no diagnostics or completion.
+4. **Wire the worker label.** Map the language ID in `MonacoEnvironment.getWorker` or
+   `getWorkerUrl`. `WorkerManager` passes the legacy options and a lazy `worker` to
+   `editor.createWebWorker` for native RPC (see `documents/integrate-esm.md`).
 5. Wire the playground's three integration points — see "Playground (website/)".
 6. Add tokenization cases to `<d>.test.ts`.
 
@@ -165,9 +163,8 @@ truth for format.
   `postinstall`/`prepare` to install it, so a fresh clone may have none.
 - **Conventional commits**, types limited to `feat | fix | docs | style | refactor | test | build | ci | chore`.
 - **TypeScript is strict** with `noUnusedLocals`/`noUnusedParameters` — unused imports fail `check-types`.
-- **Import monaco from `./fillers/monaco-editor-core`**, never from `monaco-editor`. Two exceptions:
-  `*.worker.ts` imports `editor.worker.js`, and `src/languageFeatures.ts` imports it as a value — an
-  existing inconsistency, not a pattern to copy.
+- **Import Monaco from `./fillers/monaco-editor-core`**. Worker entries import `editor.worker.js`.
+  Keep the editor API preload separate from the re-export to avoid Webpack registration cycles.
 - **Write new comments and public docs in English**; update both `README.md` and `README-zh_CN.md`
   when the public API changes.
 
@@ -176,9 +173,8 @@ truth for format.
 Tests compile to AMD (`out/amd/`) and run in Node under jsdom + requirejs via `test/all.js`, which
 shims the browser globals monaco needs.
 
-**You cannot run a subset.** `test/all.js` never reads `process.argv` — no `--grep`, no single-file
-run — and `.mocharc.json` is vestigial (the runner builds its own Mocha with `ui: 'bdd'`). It globs
-exactly these paths, so a test file elsewhere silently never runs:
+**You cannot run a subset.** `test/all.js` ignores `process.argv`. Keep `.mocharc.json` for the
+TDD globals used during test loading. The runner only discovers tests at these paths:
 
 - `src/languages/*/*.test.ts`, `src/runStatementButton/*.test.ts`, `src/test/*.test.ts`
 - `src/format.test.ts`, `src/formatBridge.test.ts`

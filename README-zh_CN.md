@@ -397,20 +397,17 @@ editor.defineTheme('my-theme', myThemeData);
 
 ## 开发者：本地开发
 
--   初始化设置
+-   在仓库根目录启动 Playground（Node.js 18+，pnpm 9.7.0）
 
     ```bash
-    pnpm install
-    ```
-
--   本地启动 web demo
-
-    ```bash
-    pnpm watch-esm
-    cd website
-    pnpm install
+    pnpm i
     pnpm dev
     ```
+
+    `pnpm i` 会同时安装库和 Playground 的依赖。`pnpm dev` 会监听库源码变化，首次编译成功后自动启动 Vite。
+    修改已加载的 SQL Worker 后，浏览器会自动刷新整个页面，建议先保存编辑中的 SQL。
+
+    只需监听并编译库源码时，执行 `pnpm watch-esm`，不会启动 Vite。
 
 -   构建
 

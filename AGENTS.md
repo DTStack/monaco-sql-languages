@@ -39,7 +39,7 @@ pnpm check-types             # tsc -p tsconfig.json (noEmit, strict)
 pnpm format / prettier-check # prettier write / check
 pnpm build:dev               # -> esm-dev/ — nothing consumes this; don't use it
 
-cd website && pnpm install && pnpm dev    # playground; needs esm/ built first
+pnpm i && pnpm dev                        # watch esm/, start Vite on the first successful compile
 cd website && pnpm lint                   # eslint, max-warnings 0
 cd website && pnpm build                  # builds the site into ../docs
 ```
@@ -136,9 +136,8 @@ and `languageFeatures.ts`. When upgrading, re-check those paths, not just the ve
 
 Vite + React + `@dtinsight/molecule`; its build output goes to `../docs`, published to GitHub Pages.
 
-- **Run it:** `pnpm build` (or keep `pnpm watch-esm` running) at the root first, then
-  `cd website && pnpm install && pnpm dev`. Do **not** use the root `pnpm dev` — it writes to
-  `esm-dev/`, which nothing consumes.
+- **Run it:** `pnpm i` then `pnpm dev` at the root. The pnpm workspace includes only the root and
+  `website/`, each with its own lockfile.
 - `website/vite.config.ts` aliases `monaco-sql-languages` to the repo root, so `main`/`exports`
   resolve to `esm/main.js`, and `monaco-editor` to the root copy pinned by the devDependency (0.54.0).
 - **Three integration points** per dialect: `src/languages/languageWorker.ts`

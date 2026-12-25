@@ -10,8 +10,12 @@ cd samples/esm-plain-webpack
 ```
 
 ### 安装依赖
+在所选示例目录中任选一条命令执行。每个示例都使用独立的 pnpm 锁文件。
+
 ```bash
 npm install
+# 或
+pnpm install
 ```
 
 ### 以开发模式启动

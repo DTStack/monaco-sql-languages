@@ -391,20 +391,18 @@ editor.defineTheme('my-theme', myThemeData);
 
 ## Dev: cheat sheet
 
--   initial setup
+-   Start the playground from the repository root (Node.js 18+, pnpm 9.7.0).
 
     ```bash
-    pnpm install
-    ```
-
--   open the dev web
-
-    ```bash
-    pnpm watch-esm
-    cd website
-    pnpm install
+    pnpm i
     pnpm dev
     ```
+
+    This installs dependencies for both the library and the playground. The dev command watches
+    the library source and launches Vite after the first successful compilation. Editing a loaded SQL
+    worker triggers a full page reload, so save your work before changing worker code.
+
+    To compile the library in watch mode without Vite, run `pnpm watch-esm`.
 
 -   build
 

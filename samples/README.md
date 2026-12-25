@@ -6,12 +6,16 @@ English | [简体中文](./README.zh-CN.md)
 ### Pick a sample
 e.g. esm-plain-webpack
 ```bash
-cd esm-plain-webpack
+cd samples/esm-plain-webpack
 ```
 
 ### Install dependencies
+Run either command in the selected sample directory. Each sample has its own pnpm lockfile.
+
 ```bash
 npm install
+# or
+pnpm install
 ```
 
 ### Open the dev web

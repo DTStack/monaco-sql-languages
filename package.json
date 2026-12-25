@@ -4,10 +4,10 @@
 	"description": "SQL languages for the Monaco Editor, based on monaco-languages.",
 	"scripts": {
 		"prepublishOnly": "npm run build",
-		"build": "rm -rf ./esm && tsc -p ./tsconfig.esm.json",
-		"build:dev": "rm -rf ./esm-dev && tsc -p ./tsconfig.esm.json --outDir esm-dev",
+		"build": "rm -rf ./esm && tsc -p ./tsconfig.esm.json && node scripts/esm-declarations.js esm",
+		"build:dev": "rm -rf ./esm-dev && tsc -p ./tsconfig.esm.json --outDir esm-dev && node scripts/esm-declarations.js esm-dev",
 		"build-amd": "rm -rf ./out && tsc -p ./tsconfig.amd.json",
-		"watch-esm": "tsc -p ./tsconfig.esm.json --watch",
+		"watch-esm": "node scripts/esm-declarations.js esm --watch",
 		"test": "npm run build-amd && mocha ./test/all.js",
 		"dev": "npm run build:dev && node --max_old_space_size=4092 & cd website && npm run dev",
 		"prod": "rm -rf ./docs && node --max_old_space_size=4092 & cd website && npm run build",
@@ -31,10 +31,18 @@
 			"types": "./esm/format.entry.d.ts",
 			"default": "./esm/format.entry.js"
 		},
+		"./worker-alias": {
+			"types": "./worker-alias.d.ts",
+			"default": "./worker-alias.cjs"
+		},
+		"./esm/*.worker": "./esm/*.worker.js",
+		"./esm/*.contribution": "./esm/*.contribution.js",
 		"./esm/*": "./esm/*"
 	},
 	"files": [
-		"esm"
+		"esm",
+		"worker-alias.cjs",
+		"worker-alias.d.ts"
 	],
 	"keywords": [
 		"monaco-editor",

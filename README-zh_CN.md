@@ -49,7 +49,29 @@ Monaco SQL Languages 是一个基于 Monaco Editor 的 SQL 语言项目，从 [m
 npm install monaco-sql-languages
 ```
 
-> Tips: 目前 Monaco SQL Languages 仅保证在 `monaco-editor@0.37.1` 上稳定运行。
+使用 **Monaco 0.56 及以上版本**时，通过 `worker-alias` 解析已安装的编辑器 Worker 路径，SQL Worker 的导入方式保持不变。旧版可沿用现有配置。
+
+**TypeScript** 使用 Monaco 0.56 及以上版本时，打包项目建议使用 TypeScript 5 及以上版本，设置 `module: "esnext"` 和 `moduleResolution: "bundler"`。旧式 `"node"` 解析会忽略包的 `exports`，开启 `skipLibCheck` 时可能丢失 Monaco 类型且不报错。
+
+**Vite** 请将以下配置合并到已有配置中。开发模式下需将两种 `?worker` 导入排除在依赖预构建之外，确保 Vite 正确返回 Worker 构造函数。
+
+```js
+import workerAlias from 'monaco-sql-languages/worker-alias';
+
+export default {
+    resolve: { alias: { ...workerAlias } },
+    optimizeDeps: {
+        exclude: [
+            'monaco-editor/esm/vs/editor/editor.worker?worker',
+            'monaco-editor/esm/vs/editor/editor.worker.js?worker'
+        ]
+    }
+};
+```
+
+**Webpack** 只需将 `require('monaco-sql-languages/worker-alias')` 合并到 `resolve.alias`。`optimizeDeps` 是 Vite 专用配置。
+
+**Trusted Types** 如果页面 CSP 强制启用 Trusted Types 且使用 `getWorkerUrl`，请通过 `MonacoEnvironment.createTrustedTypesPolicy` 复用 `defaultWorkerFactory` 策略。未提供该方法时，需在 CSP 中允许 `monaco-sql-languages` 策略。使用 `getWorker` 时由应用直接创建 Worker。
 
 <br/>
 
@@ -106,7 +128,7 @@ npm install monaco-sql-languages
     - 自定义了 `command` 的补全项不会被修改；普通的实体项（表、列等）不会再次触发，因为接受它们并没有改变补全上下文。
 
     ```typescript
-    import { languages } from 'monaco-editor/esm/vs/editor/editor.api';
+    import { languages } from 'monaco-editor';
     import {
         setupLanguageFeatures,
         LanguageIdEnum,

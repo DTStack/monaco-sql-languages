@@ -1,3 +1,5 @@
+import './fillers/monaco-editor-preload';
+
 export * from './_.contribution';
 export * from './monaco.contribution';
 export * from './languageService';

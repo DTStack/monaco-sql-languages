@@ -2,7 +2,7 @@ import type { ParseError } from 'dt-sql-parser';
 import { ColumnEntityContext, CommonEntityContext, EntityContextType } from 'dt-sql-parser';
 import { EntityContext } from 'dt-sql-parser/dist/parser/common/entityCollector';
 import { WordPosition } from 'dt-sql-parser/dist/parser/common/textAndWord';
-import * as monaco from 'monaco-editor';
+import * as monaco from './fillers/monaco-editor-core';
 
 import { BaseSQLWorker } from './baseSQLWorker';
 import { debounce } from './common/utils';

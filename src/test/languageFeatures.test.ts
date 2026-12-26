@@ -111,6 +111,18 @@ SQL_DIALECTS.forEach((dialect) => {
 	});
 });
 
+test('PostgreSQL function highlighting preserves comment boundaries for completion', async () => {
+	const { languageId } = SQL_DIALECTS.find(({ name }) => name === LanguageIdEnum.PG)!;
+	const block = 'DO $$ BEGIN NULL; END; -- end $$;';
+	const query = await provideCompletionItems(
+		languageId,
+		block + '\nSELECT $$--$$ AS marker FROM t WHERE '
+	);
+	assert.strictEqual(query.workerCallCount, 1);
+	const comment = await provideCompletionItems(languageId, 'DO\n$$\nBEGIN\n-- comment');
+	assert.strictEqual(comment.workerCallCount, 0);
+});
+
 test('does not provide completion items after a line comment marker', async () => {
 	const result = await provideCompletionItems(MYSQL_DIALECT.languageId, '--');
 

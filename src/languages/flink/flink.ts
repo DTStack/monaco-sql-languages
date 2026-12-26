@@ -5,6 +5,7 @@
 
 import type { languages } from '../../fillers/monaco-editor-core';
 import { TokenClassConsts } from '../../common/constants';
+import { leftRightFunction, truncateTable } from '../../common/tokenRules';
 
 export const conf: languages.LanguageConfiguration = {
 	comments: {
@@ -496,6 +497,8 @@ export const language = <languages.IMonarchLanguage>{
 			{ include: '@scopes' },
 			{ include: '@complexDataTypes' },
 			{ include: '@complexFunctions' },
+			leftRightFunction,
+			truncateTable,
 			[/[:;,.]/, TokenClassConsts.DELIMITER],
 			[/[\(\)\[\]\{\}]/, '@brackets'],
 			[
@@ -569,6 +572,7 @@ export const language = <languages.IMonarchLanguage>{
 			[/WITH\s+LOCAL\s+TIME\s+ZONE\b/i, { token: TokenClassConsts.TYPE }]
 		],
 		complexFunctions: [
+			[/REPLACE(?=\s+(?:TEMPORARY\s+)?TABLE\b)/i, TokenClassConsts.KEYWORD],
 			[/NOT\s+IN\b/i, { token: TokenClassConsts.PREDEFINED }],
 			[/IS\s+JSON\b/i, { token: TokenClassConsts.PREDEFINED }]
 		]

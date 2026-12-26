@@ -3,8 +3,75 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import * as assert from 'assert';
+
 import { testTokenization } from '../../test/testRunner';
 import { TokenClassConsts, postfixTokenClass } from '../../common/constants';
+import { editor, languages } from '../../fillers/monaco-editor-core';
+import { language } from './pgsql';
+
+const { IDENTIFIER, TYPE, KEYWORD, KEYWORD_SCOPE } = TokenClassConsts;
+const languageId = 'pgsql-context-test';
+languages.register({ id: languageId });
+languages.setMonarchTokensProvider(languageId, language);
+
+// 按出现顺序断言同名词的分类，避免把字段、变量和数据类型混为一类
+function checkTokens(sql: string, expected: Record<string, string[]>) {
+	const lines = sql.split('\n');
+	const actual = new Map<string, string[]>();
+	editor.tokenize(sql, languageId).forEach((tokens, line) => {
+		tokens.forEach((token, index) => {
+			const word = lines[line].slice(token.offset, tokens[index + 1]?.offset).toUpperCase();
+			const types = actual.get(word) ?? [];
+			types.push(token.type);
+			actual.set(word, types);
+		});
+	});
+	for (const [word, types] of Object.entries(expected)) {
+		assert.deepStrictEqual(actual.get(word), types.map(postfixTokenClass), word + ' in ' + sql);
+	}
+}
+
+test('pgsql highlights the function signature and block in #178', () => {
+	checkTokens(
+		`CREATE OR REPLACE FUNCTION f(_oPar jsonb) RETURNS jsonb AS $$
+BEGIN
+    RAISE 'error';
+    RETURN _oPar;
+END;
+$$ LANGUAGE plpgsql;`,
+		{
+			REPLACE: [KEYWORD],
+			JSONB: [TYPE, TYPE],
+			BEGIN: [KEYWORD_SCOPE],
+			RAISE: [KEYWORD],
+			END: [KEYWORD_SCOPE],
+			LANGUAGE: [KEYWORD]
+		}
+	);
+});
+
+test('pgsql keeps JSONB and UUID identifiers distinct from casts and return types', () => {
+	checkTokens('SELECT jsonb, t.uuid, x::jsonb, y::UUID FROM t;', {
+		JSONB: [IDENTIFIER, TYPE],
+		UUID: [IDENTIFIER, TYPE]
+	});
+	checkTokens('SELECT 1 AS declare;\nSELECT id uuid, payload jsonb FROM t;', {
+		SELECT: [KEYWORD, KEYWORD],
+		UUID: [IDENTIFIER],
+		JSONB: [IDENTIFIER]
+	});
+	checkTokens('SELECT count(uuid) returns FROM t; SELECT returns uuid, setof jsonb FROM t;', {
+		UUID: [IDENTIFIER, IDENTIFIER],
+		JSONB: [IDENTIFIER]
+	});
+	checkTokens(
+		'CREATE FUNCTION f() RETURNS UUID AS $$BEGIN RETURN uuid; END;$$ LANGUAGE plpgsql;',
+		{
+			UUID: [TYPE, IDENTIFIER]
+		}
+	);
+});
 
 testTokenization('pgsql', [
 	// Comments

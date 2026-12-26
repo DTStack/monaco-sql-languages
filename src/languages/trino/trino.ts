@@ -1,5 +1,6 @@
 import type { languages } from '../../fillers/monaco-editor-core';
 import { TokenClassConsts } from '../../common/constants';
+import { truncateTable } from '../../common/tokenRules';
 
 export const conf: languages.LanguageConfiguration = {
 	comments: {
@@ -637,6 +638,8 @@ export const language = <languages.IMonarchLanguage>{
 			{ include: '@complexIdentifiers' },
 			{ include: '@scopes' },
 			{ include: '@complexDataTypes' },
+			truncateTable,
+			[/REPLACE(?=\s+VIEW\b)/i, TokenClassConsts.KEYWORD],
 			[/[:;,.]/, TokenClassConsts.DELIMITER],
 			[/[\(\)\[\]\{\}]/, '@brackets'],
 			[

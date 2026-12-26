@@ -5,6 +5,7 @@
 
 import type { languages } from '../../fillers/monaco-editor-core';
 import { TokenClassConsts } from '../../common/constants';
+import { joinDirection } from '../../common/tokenRules';
 
 export const conf: languages.LanguageConfiguration = {
 	comments: {
@@ -938,8 +939,7 @@ export const language = <languages.IMonarchLanguage>{
 		'CHARACTER',
 		'VARYING',
 		'VARCHAR',
-		'CHARACTER',
-		'CAHR',
+		'CHAR',
 		'BPCHAR',
 		'TEXT',
 		'BYTEA',
@@ -965,7 +965,8 @@ export const language = <languages.IMonarchLanguage>{
 		'INTERNAL',
 		'UNKNOWN'
 	],
-	scopeKeywords: ['PREPARE', 'END', 'DECLARE', 'CASE', 'WHEN', 'THEN', 'ELSE'],
+	scopeKeywords: ['PREPARE', 'BEGIN', 'END', 'DECLARE', 'CASE', 'WHEN', 'THEN', 'ELSE'],
+	contextType: /(?:JSONB|UUID)(?![\w$])/,
 	pseudoColumns: [
 		// Not support
 	],
@@ -980,6 +981,10 @@ export const language = <languages.IMonarchLanguage>{
 			{ include: '@complexIdentifiers' },
 			{ include: '@scopes' },
 			{ include: '@complexDataTypes' },
+			joinDirection,
+			[/REPLACE(?=\s+(?:FUNCTION|PROCEDURE|VIEW)\b)/i, TokenClassConsts.KEYWORD],
+			[/LANGUAGE(?=\s+(?:plpgsql|sql)\b)/i, TokenClassConsts.KEYWORD],
+			[/RAISE(?=\s+(?:'|EXCEPTION\b|NOTICE\b|WARNING\b))/i, TokenClassConsts.KEYWORD],
 			[/[:;,.]/, TokenClassConsts.DELIMITER],
 			[/[\(\)\[\]\{\}]/, '@brackets'],
 			[
@@ -1048,6 +1053,22 @@ export const language = <languages.IMonarchLanguage>{
 			// Not support
 		],
 		complexDataTypes: [
+			// 仅匹配有明确类型线索的写法，避免把同名字段和别名标为类型
+			[/@contextType(?=\s*\)\s*RETURNS\s+@contextType)/, TokenClassConsts.TYPE],
+			[
+				/(::)(\s*)(@contextType)/,
+				[TokenClassConsts.DELIMITER, TokenClassConsts.WHITE, TokenClassConsts.TYPE]
+			],
+			[
+				/(\))(\s*)(RETURNS)(\s+)(@contextType)/,
+				[
+					'@brackets',
+					TokenClassConsts.WHITE,
+					TokenClassConsts.KEYWORD,
+					TokenClassConsts.WHITE,
+					TokenClassConsts.TYPE
+				]
+			],
 			[/DOUBLE\s+PRECISION\b/i, { token: TokenClassConsts.TYPE }],
 			[/REFERENCES\b/i, { token: TokenClassConsts.TYPE }]
 		]

@@ -5,6 +5,7 @@
 
 import type { languages } from '../../fillers/monaco-editor-core';
 import { TokenClassConsts } from '../../common/constants';
+import { leftRightFunction, replaceColumns } from '../../common/tokenRules';
 
 export const conf: languages.LanguageConfiguration = {
 	comments: {
@@ -699,6 +700,12 @@ export const language = <languages.IMonarchLanguage>{
 			{ include: '@complexIdentifiers' },
 			{ include: '@scopes' },
 			{ include: '@complexDataTypes' },
+			leftRightFunction,
+			replaceColumns,
+			[
+				/REPLACE(?=\s+(?:TABLE|(?:(?:GLOBAL\s+)?TEMP(?:ORARY)?\s+)?VIEW)\b)/i,
+				TokenClassConsts.KEYWORD
+			],
 			[/[:;,.]/, TokenClassConsts.DELIMITER],
 			[/[\(\)\[\]\{\}]/, '@brackets'],
 			[

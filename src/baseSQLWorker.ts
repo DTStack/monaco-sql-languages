@@ -9,27 +9,40 @@ export interface ICreateData {
 	languageId: string;
 }
 
+type ParseTree = ReturnType<BasicSQL['parse']>;
+type ParserWithOptionalTree = BasicSQL & {
+	validateAndGetTree?(code: string): { errors: ParseError[]; tree: ParseTree };
+};
+
 export abstract class BaseSQLWorker {
 	protected abstract _ctx: worker.IWorkerContext;
 	protected abstract parser: BasicSQL;
 	protected keywords: string[] = [];
+	private validatedTree?: { code: string; tree: ParseTree };
 
 	constructor(_ctx: worker.IWorkerContext, _createData: ICreateData) {}
 
 	async doValidation(code: string): Promise<ParseError[]> {
 		code = code || this.getTextDocument();
-		if (code) {
-			const result = this.parser.validate(code);
-			return Promise.resolve(result);
-		}
-		return Promise.resolve([]);
+		this.validatedTree = undefined;
+		if (!code) return [];
+
+		const parser: ParserWithOptionalTree = this.parser;
+		if (typeof parser.validateAndGetTree !== 'function') return parser.validate(code);
+
+		const { errors, tree } = parser.validateAndGetTree(code);
+		// 校验和取树的错误恢复策略不同，仅复用最近一次校验通过的全文树
+		if (!errors.length) this.validatedTree = { code, tree };
+		return errors;
 	}
 
 	async getSerializedParseTree(code: string): Promise<SerializedTreeNode | null> {
 		if (!code) return Promise.resolve(null);
 
-		const parser = this.parser.createParser(code);
-		const parseTree = parser.program();
+		const tree = this.validatedTree?.code === code ? this.validatedTree.tree : undefined;
+		// 命中时只用空输入获取方言的规则名和词元名，避免再次对全文分词
+		const parser = this.parser.createParser(tree ? '' : code);
+		const parseTree = tree ?? parser.program();
 		const ruleNames = parser.ruleNames;
 		const tokenTypeMap = parser.getTokenTypeMap();
 		const tokenNameMap = new Map();
